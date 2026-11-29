@@ -133,52 +133,52 @@ ul.ck li{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-s
 /* pause + portrait */
 .paused .scene *,.paused .scene *::before,.paused .scene *::after{animation-play-state:paused!important}
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
-  body.intro-mode #foot {
-    display: none !important;
-  }
   .scene {
-    gap: 6px;
-    padding: 6px 10px;
+    gap: 4px;
+    padding: 4px 10px;
     overflow: hidden !important;
   }
   .scene.intro {
     overflow: hidden !important;
     justify-content: center !important;
-    padding-top: 4px;
-    padding-bottom: 24px;
+    padding-top: 2px;
+    padding-bottom: 18px;
   }
   .fit {
-    gap: 5px;
+    gap: 4px;
   }
   .scene.intro .tag {
-    font-size: 0.68rem;
-    margin-bottom: -2px;
+    font-size: 0.62rem;
+    margin-bottom: -3px;
   }
   h1 {
-    font-size: clamp(1.25rem, 3.8vw, 1.8rem);
+    font-size: clamp(1.15rem, 3.5vw, 1.6rem);
     line-height: 1.05;
     margin: 0;
   }
   .intro .sub {
-    font-size: clamp(0.75rem, 1.5vw, 0.95rem);
-    line-height: 1.25;
+    font-size: clamp(0.7rem, 1.3vw, 0.88rem);
+    line-height: 1.2;
     margin: 0;
   }
   .intro .card {
-    padding: 8px 10px;
-    margin: 2px 0;
+    padding: 6px 8px;
+    margin: 1px 0;
   }
   .intro ul.ck {
-    gap: 4px;
-    margin: 4px 0 0;
+    gap: 2px;
+    margin: 2px 0 0;
   }
   .intro ul.ck li {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
   }
   .intro .cta {
-    padding: 10px 18px;
-    font-size: 0.85rem;
-    margin-top: 2px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    margin-top: 1px;
+  }
+  .intro .sm {
+    font-size: 0.65rem;
   }
   .flow {
     flex-direction: column;
@@ -258,7 +258,8 @@ ul.ck li{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-s
   }
   #foot {
     font-size: 0.52rem;
-    padding: 1px 6px 3px;
+    padding: 2px 6px;
+    line-height: 1.2;
 }
 @media (max-height:620px) and (min-aspect-ratio:1/1){.fit{gap:10px}.tag{display:none}}
 @media (prefers-reduced-motion:reduce){.on .a{animation-duration:.01s}}
