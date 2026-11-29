@@ -1,0 +1,437 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2113.6">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+    span.s1 {font: 12.0px 'Lucida Grande'}
+    span.s2 {font: 12.0px 'Apple Color Emoji'}
+    span.s3 {font: 12.0px Menlo}
+    span.s4 {font: 12.0px 'Zapf Dingbats'}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1">&lt;meta charset="utf-8"&gt;</p>
+<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;</p>
+<p class="p1">&lt;title&gt;Interlink Automation Setup (Entry-Level) — MicroBurstMedia&lt;/title&gt;</p>
+<p class="p1">&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;</p>
+<p class="p1">&lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"&gt;</p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1">:root{--bg:#0F172A;--card:#1E293B;--bd:#334155;--em:#10B981;--bl:#3B82F6;--am:#F59E0B;--tx:#F8FAFC;--mu:#94A3B8;</p>
+<p class="p1">--mono:"JetBrains Mono","Fira Code",ui-monospace,Menlo,monospace;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;</p>
+<p class="p1">color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</p>
+<p class="p1">*,*::before,*::after{box-sizing:inherit}</p>
+<p class="p1">html,body{height:100%;margin:0}</p>
+<p class="p1">html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}</p>
+<p class="p1">body{display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 50% 0,#1a2a4a 0,var(--bg) 60%);color:var(--tx);font-family:var(--sans);overflow:hidden;touch-action:manipulation;</p>
+<p class="p1">-webkit-font-smoothing:antialiased}</p>
+<p class="p1">body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;</p>
+<p class="p1">background:linear-gradient(var(--bd) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--bd) 1px,transparent 1px) 0 0/48px 48px;</p>
+<p class="p1">-webkit-mask-image:radial-gradient(ellipse at center,#000 0,transparent 70%);mask-image:radial-gradient(ellipse at center,#000 0,transparent 70%);opacity:.14}</p>
+<p class="p1">.mono{font-family:var(--mono)}</p>
+<p class="p1">/* progress + controls */</p>
+<p class="p1">#bar{display:flex;gap:6px;padding:12px clamp(16px,3vw,40px) 0;z-index:5;transition:opacity .4s}</p>
+<p class="p1">#bar i{flex:1;height:3px;border-radius:2px;background:var(--bd);overflow:hidden}</p>
+<p class="p1">#bar b{display:block;height:100%;background:linear-gradient(90deg,var(--bl),var(--em));transform:scaleX(0);transform-origin:left}</p>
+<p class="p1">#ctl{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 16px 16px;z-index:5;transition:opacity .4s;flex-wrap:wrap}</p>
+<p class="p1">#ctl.idle{opacity:0}</p>
+<p class="p1">#ctl:hover,#ctl:focus-within{opacity:1}</p>
+<p class="p1">.intro-mode #bar,.intro-mode #ctl{opacity:0!important;pointer-events:none}</p>
+<p class="p1">button{font:inherit;color:var(--tx);cursor:pointer}</p>
+<p class="p1">.cb{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 14px;font-family:var(--mono);font-size:.78rem;transition:border-color .2s,background .2s}</p>
+<p class="p1">.cb:hover{border-color:var(--bl)}</p>
+<p class="p1">.cb[aria-current="true"]{border-color:var(--bl);background:rgba(59,130,246,.16)}</p>
+<p class="p1">button:focus-visible{outline:2px solid var(--bl);outline-offset:2px}</p>
+<p class="p1">#chips{display:flex;gap:6px}</p>
+<p class="p1">/* stage */</p>
+<p class="p1">#stage{position:relative;min-height:0}</p>
+<p class="p1">.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.2vh,34px);padding:clamp(14px,3vw,48px);opacity:0;visibility:hidden;overflow:hidden;text-align:center}</p>
+<p class="p1">.scene.on{opacity:1;visibility:visible}</p>
+<p class="p1">.tag{font-family:var(--mono);font-size:.78rem;color:var(--bl);letter-spacing:.02em}</p>
+<p class="p1">h1{margin:0;font-weight:800;font-size:clamp(1.75rem,4.8vw,3.6rem);line-height:1.08;letter-spacing:-.025em;max-width:18ch}</p>
+<p class="p1">.wide h1{max-width:24ch}</p>
+<p class="p1">.sub{margin:0;color:var(--mu);font-size:clamp(1rem,1.9vw,1.35rem)}</p>
+<p class="p1">.a{opacity:0;transform:translateY(14px)}</p>
+<p class="p1">.on .a{animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}</p>
+<p class="p1">@keyframes rise{to{opacity:1;transform:none}}</p>
+<p class="p1">.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:clamp(14px,2vw,22px);text-align:left;width:100%}</p>
+<p class="p1">.bx{border:1px solid var(--bd);border-radius:16px;background:var(--card)}</p>
+<p class="p1">.sm{font-family:var(--mono);font-size:.74rem;color:var(--mu)}</p>
+<p class="p1">.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}</p>
+<p class="p1">.ttl{font-weight:600;font-size:clamp(1rem,1.8vw,1.2rem);margin:6px 0 2px}</p>
+<p class="p1">.badge{display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:600;padding:4px 9px;border-radius:999px;border:1px solid}</p>
+<p class="p1">.paid{color:var(--em);border-color:var(--em);background:rgba(16,185,129,.12)}</p>
+<p class="p1">.hold{color:var(--am);border-color:var(--am);background:rgba(245,158,11,.12)}</p>
+<p class="p1">.blue{color:var(--bl);border-color:var(--bl);background:rgba(59,130,246,.12)}</p>
+<p class="p1">/* scene 1 */</p>
+<p class="p1">.flow{display:flex;align-items:center;width:min(1100px,100%)}</p>
+<p class="p1">.node{flex:0 0 clamp(150px,19%,230px)}</p>
+<p class="p1">.box{padding:18px 16px;border-radius:16px;background:var(--card);border:1px solid var(--bd);text-align:left;height:100%}</p>
+<p class="p1">.on .box{animation:lit .6s forwards;animation-delay:var(--l)}</p>
+<p class="p1">@keyframes lit{to{border-color:var(--em);box-shadow:0 0 32px rgba(16,185,129,.28)}}</p>
+<p class="p1">.box .n{font-family:var(--mono);font-size:.74rem;color:var(--em)}</p>
+<p class="p1">.box h3{margin:6px 0 4px;font-size:1.05rem}</p>
+<p class="p1">.link{flex:1 1 30px;height:2px;background:var(--bd);position:relative}</p>
+<p class="p1">.link::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--em),#6ee7b7);box-shadow:0 0 14px var(--em);transform:scaleX(0);transform-origin:left}</p>
+<p class="p1">.link i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 16px 4px var(--em);opacity:0}</p>
+<p class="p1">.on .link::after{animation:fx 1.2s ease-in-out forwards;animation-delay:var(--d)}</p>
+<p class="p1">.on .link i{animation:dx 1.2s ease-in-out forwards;animation-delay:var(--d)}</p>
+<p class="p1">@keyframes fx{to{transform:scaleX(1)}}</p>
+<p class="p1">@keyframes dx{0%{left:0;opacity:1}98%{opacity:1}100%{left:calc(100% - 10px);opacity:0}}</p>
+<p class="p1">@keyframes fy{to{transform:scaleY(1)}}</p>
+<p class="p1">@keyframes dy{0%{top:0;opacity:1}98%{opacity:1}100%{top:calc(100% - 10px);opacity:0}}</p>
+<p class="p1">/* split scenes */</p>
+<p class="p1">.split{display:grid;grid-template-columns:1fr clamp(50px,8vw,110px) 1fr;align-items:center;width:min(1000px,100%)}</p>
+<p class="p1">.split.two{grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,24px);align-items:stretch}</p>
+<p class="p1">.conn{height:2px;background:var(--bd);position:relative}</p>
+<p class="p1">.conn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bl),var(--em));box-shadow:0 0 14px var(--bl);transform:scaleX(0);transform-origin:left}</p>
+<p class="p1">.conn i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 16px 4px var(--bl);opacity:0}</p>
+<p class="p1">.on .conn::after{animation:fx 1s ease-in-out 1.5s forwards}</p>
+<p class="p1">.on .conn i{animation:dx 1s ease-in-out 1.5s forwards}</p>
+<p class="p1">ul.ck{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}</p>
+<p class="p1">ul.ck li{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:.85rem}</p>
+<p class="p1">.tick{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(16,185,129,.18);color:var(--em);font-size:.75rem;flex:none}</p>
+<p class="p1">.on .tick{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--d) + .25s)}</p>
+<p class="p1">@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}</p>
+<p class="p1">.toast{display:inline-flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid var(--em);font-size:.9rem;text-align:left}</p>
+<p class="p1">.toast.am{background:rgba(245,158,11,.12);border-color:var(--am)}</p>
+<p class="p1">.big{font-family:var(--mono);font-size:clamp(1.2rem,2.6vw,1.7rem);font-weight:600}</p>
+<p class="p1">/* scene 3 */</p>
+<p class="p1">.order .bx{transition:none}</p>
+<p class="p1">.on .order{animation:warn .5s forwards 2s}</p>
+<p class="p1">@keyframes warn{to{border-color:var(--am);box-shadow:0 0 34px rgba(245,158,11,.3)}}</p>
+<p class="p1">.order{border:1px solid var(--bd)}</p>
+<p class="p1">.stock{margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.1);color:var(--am);font-family:var(--mono);font-size:.82rem}</p>
+<p class="p1">.acts{display:grid;gap:8px;margin-top:12px}</p>
+<p class="p1">.act{display:flex;justify-content:space-between;gap:8px;padding:11px 13px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);font-size:.9rem;text-align:left}</p>
+<p class="p1">.on .act.go{animation:press .5s forwards 6.4s}</p>
+<p class="p1">@keyframes press{to{background:var(--em);border-color:var(--em);color:#04231a}}</p>
+<p class="p1">/* scene 4 */</p>
+<p class="p1">.week{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}</p>
+<p class="p1">.week span{padding:7px 0;text-align:center;border-radius:8px;border:1px solid var(--bd);font-family:var(--mono);font-size:.78rem;color:var(--mu)}</p>
+<p class="p1">.on .week .thu{animation:thu .4s forwards 1.2s}</p>
+<p class="p1">@keyframes thu{to{border-color:var(--bl);color:var(--tx);background:rgba(59,130,246,.2)}}</p>
+<p class="p1">.slot{padding:9px 12px;margin-top:6px;border-radius:10px;border:1px dashed var(--bd);font-family:var(--mono);font-size:.8rem;color:var(--mu)}</p>
+<p class="p1">.on .slot.lk{animation:lock .5s forwards 2.2s}</p>
+<p class="p1">@keyframes lock{to{border:1px solid var(--bl);background:rgba(59,130,246,.18);color:var(--tx)}}</p>
+<p class="p1">.pulse{animation:pl 2s ease-in-out infinite 4.5s}</p>
+<p class="p1">@keyframes pl{50%{box-shadow:0 0 0 6px rgba(59,130,246,.18)}}</p>
+<p class="p1">.sw{display:grid}</p>
+<p class="p1">.sw&gt;div{grid-area:1/1;display:grid;gap:8px;align-content:start}</p>
+<p class="p1">.sw .s2{opacity:0}</p>
+<p class="p1">.on .sw .s1{animation:out .4s forwards 4.2s}</p>
+<p class="p1">.on .sw .s2{animation:inn .5s forwards 4.5s}</p>
+<p class="p1">@keyframes out{to{opacity:0;transform:translateY(-8px)}}</p>
+<p class="p1">@keyframes inn{from{transform:translateY(8px)}to{opacity:1;transform:none}}</p>
+<p class="p1">.tg{width:46px;height:26px;border-radius:99px;background:var(--bd);position:relative;display:inline-block}</p>
+<p class="p1">.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:none}</p>
+<p class="p1">.on .tg{animation:tgbg .4s forwards 4.3s}</p>
+<p class="p1">.on .tg::after{animation:knob .4s forwards 4.3s}</p>
+<p class="p1">@keyframes tgbg{to{background:var(--em)}}</p>
+<p class="p1">@keyframes knob{to{left:23px}}</p>
+<p class="p1">.dl{display:inline-block;padding:9px 14px;border-radius:10px;background:var(--em);color:#04231a;font-weight:600;font-size:.88rem;width:max-content}</p>
+<p class="p1">/* scene 5 */</p>
+<p class="p1">.metrics{display:grid;grid-template-columns:repeat(4,1fr);width:min(900px,100%);overflow:hidden}</p>
+<p class="p1">.metrics div{padding:clamp(14px,2.4vw,26px) 10px;border-left:1px solid var(--bd)}</p>
+<p class="p1">.metrics div:first-child{border-left:0}</p>
+<p class="p1">.metrics b{display:block;font-family:var(--mono);font-size:clamp(1.6rem,4vw,2.8rem);font-weight:600}</p>
+<p class="p1">.metrics small{color:var(--mu);font-size:.85rem}</p>
+<p class="p1">.ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}</p>
+<p class="p1">.cta{padding:14px 22px;border-radius:12px;font-weight:600;border:1px solid var(--bd);background:var(--card);font-size:1rem}</p>
+<p class="p1">.cta.p{background:var(--bl);border-color:var(--bl);box-shadow:0 0 28px rgba(59,130,246,.4)}</p>
+<p class="p1">.cta:hover{filter:brightness(1.12)}</p>
+<p class="p1">/* pause + portrait */</p>
+<p class="p1">.paused .scene *,.paused .scene *::before,.paused .scene *::after{animation-play-state:paused!important}</p>
+<p class="p1">@media (max-width:760px),(max-aspect-ratio:1/1){</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.scene{gap:10px;padding:10px 14px}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.scene.intro{overflow-y:auto;justify-content:flex-start;padding-top:16px;padding-bottom:65px}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.fit{gap:8px}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>h1{font-size:clamp(1.5rem,4.5vw,2.3rem);line-height:1.1}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.sub{font-size:clamp(0.85rem,1.8vw,1.15rem);line-height:1.35}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.card{padding:10px 12px}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.flow{flex-direction:column;width:min(420px,100%)}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.node{flex:none;width:100%}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.link{flex:0 0 26px;width:2px;height:auto}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.link::after{background:linear-gradient(180deg,var(--em),#6ee7b7);transform:scaleY(0);transform-origin:top}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.on .link::after{animation-name:fy}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.link i{top:0;left:-4px}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.on .link i{animation-name:dy}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.split,.split.two{grid-template-columns:1fr;width:min(460px,100%)}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.conn{width:2px;height:24px;justify-self:center}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.conn::after{transform:scaleY(0);transform-origin:top;background:linear-gradient(180deg,var(--bl),var(--em))}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.on .conn::after{animation-name:fy}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.conn i{left:-4px;top:0}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.on .conn i{animation-name:dy}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.metrics{grid-template-columns:1fr 1fr}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.metrics div:nth-child(3){border-left:0}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.metrics div:nth-child(n+3){border-top:1px solid var(--bd)}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.box{padding:10px 12px}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.box h3{font-size:.95rem;margin:2px 0}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.box .sm{display:none}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.cb .l{display:none}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>.cb{padding:8px 10px}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>#foot{font-size:0.58rem;padding:2px 8px 4px}</p>
+<p class="p1">}</p>
+<p class="p1">@media (max-height:620px) and (min-aspect-ratio:1/1){.fit{gap:10px}.tag{display:none}}</p>
+<p class="p1">@media (prefers-reduced-motion:reduce){.on .a{animation-duration:.01s}}</p>
+<p class="p1">.scene{padding-bottom:46px}</p>
+<p class="p1">#foot{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:.62rem/1.3 var(--mono);color:#64748B;padding:2px 10px 6px;pointer-events:none;z-index:2}</p>
+<p class="p1">.led{display:grid;gap:12px}</p>
+<p class="p1">.led .row{flex-wrap:nowrap}</p>
+<p class="p1">.drop{width:2px;height:clamp(14px,3vh,28px);background:var(--bd);position:relative;margin:-6px 0}</p>
+<p class="p1">.drop::after{content:"";position:absolute;inset:0;background:var(--em);box-shadow:0 0 14px var(--em);transform:scaleY(0);transform-origin:top}</p>
+<p class="p1">.on .drop::after{animation:fy 1s ease-in-out 5s forwards}</p>
+<p class="p1">.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(580px,100%)}</p>
+<p class="p1">@media (max-width:760px){.scene{gap:10px;padding-bottom:58px}.led .big{font-size:1.05rem}.pair .badge{font-size:.66rem}#foot{font-size:0.58rem;padding:2px 8px 4px}}</p>
+<p class="p1">/* responsive fit: each scene scales to its stage so nothing clips or overlaps */</p>
+<p class="p1">.fit{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3.2vh,34px);width:100%;flex:none;transform-origin:center}</p>
+<p class="p1">.fit&gt;*{min-width:0;max-width:100%}</p>
+<p class="p1">.scene,.scene *{overflow-wrap:break-word}</p>
+<p class="p1">.toast{max-width:100%}</p>
+<p class="p1">.ctas{width:100%;justify-content:center}</p>
+<p class="p1">a.cta{color:var(--tx)}</p>
+<p class="p1">.led .row&gt;span:first-child{min-width:0}</p>
+<p class="p1">.led .row&gt;.row{flex:none}</p>
+<p class="p1">@media (max-width:760px),(max-aspect-ratio:1/1){.fit{gap:8px}.node{flex-basis:auto!important}.cta{padding:11px 16px;font-size:.9rem}.ctas{gap:8px}}</p>
+<p class="p1">.cb:disabled{opacity:.35;cursor:default}.cb:disabled:hover{border-color:var(--bd)}</p>
+<p class="p1">.mode{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;font-family:var(--mono);font-size:.78rem;color:var(--mu)}</p>
+<p class="p1">.mode:hover{border-color:var(--bl)}</p>
+<p class="p1">.mode i{width:36px;height:20px;border-radius:99px;background:var(--bd);position:relative;transition:background .2s}</p>
+<p class="p1">.mode i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}</p>
+<p class="p1">.mode[aria-checked="true"] i{background:var(--em)}</p>
+<p class="p1">.mode[aria-checked="true"] i::after{transform:translateX(16px)}</p>
+<p class="p1">.mode[aria-checked="true"] .la,.mode[aria-checked="false"] .lm{color:var(--tx)}</p>
+<p class="p1">.intro ul.ck li{align-items:center}</p>
+<p class="p1">.intro ul.ck .badge{min-width:4.6rem;text-align:center}</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="intro-mode"&gt;</p>
+<p class="p1">&lt;div id="bar" aria-hidden="true"&gt;&lt;i&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;&lt;i&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;&lt;i&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;&lt;i&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;&lt;i&gt;&lt;b&gt;&lt;/b&gt;&lt;/i&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;main id="stage"&gt;</p>
+<p class="p1">&lt;!-- Intro --&gt;</p>
+<p class="p1">&lt;section class="scene intro wide"&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="tag a" style="--d:.1s"&gt;MicroBurstMedia • an AI Tech Startup Presents:&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;h1 class="a" style="--d:.2s"&gt;Interlink Automation&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;h2 class="a" style="--d:.2s"&gt;Where Workflows Are Built for Business Operations and System Processing&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;p class="sub a" style="--d:.5s;max-width:48ch"&gt;Learn how we assemble an e-commerce workflow with use of a social media bio, a landing page and a payment processor together into a fixed pathway that collects payment, delivers instantly and pays out to your business bank online.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="card a" style="--d:.8s;max-width:580px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="ttl" style="margin:0 0 4px"&gt;What you’ll see&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;ul class="ck"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;li class="a" style="--d:1s"&gt;&lt;span class="badge blue"&gt;Step 0&lt;/span&gt;Verify your payment processor&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;li class="a" style="--d:1.12s"&gt;&lt;span class="badge blue"&gt;Step 1&lt;/span&gt;Gate your delivery inside a payment link&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;li class="a" style="--d:1.24s"&gt;&lt;span class="badge blue"&gt;Step 2&lt;/span&gt;Connect landing page and social bio&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;li class="a" style="--d:1.36s"&gt;&lt;span class="badge paid"&gt;Result&lt;/span&gt;Automatic fee split and bank payout&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="ctas a" style="--d:1.6s"&gt;&lt;button class="cta p" id="start"&gt;Start Presentation&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;p class="sm a" style="--d:1.8s;margin:0"&gt;About 50 seconds. Watch on auto-play or switch to manual.&lt;/p&gt;</p>
+<p class="p1">&lt;/section&gt;</p>
+<p class="p1">&lt;!-- Scene 1 --&gt;</p>
+<p class="p1">&lt;section class="scene"&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="tag a" style="--d:.1s"&gt;Before Setting Up&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;h1 class="a" style="--d:.2s"&gt;Step 0: Verify Your Payment Processor.&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;p class="sub a" style="--d:.5s"&gt;Designed for established startups ready to automate—no monthly overhead.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="card a" style="--d:.8s;max-width:580px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="row"&gt;&lt;span class="ttl" style="margin:0"&gt;System readiness check&lt;/span&gt;&lt;span class="badge hold"&gt;PREREQUISITES&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;ul class="ck" style="gap:12px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;li class="a" style="--d:1.4s"&gt;&lt;span class="tick" style="--d:1.4s"&gt;<span class="s1">✓</span>&lt;/span&gt;Business Credentials Required&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;li class="a" style="--d:2.4s"&gt;&lt;span class="tick" style="--d:2.4s"&gt;<span class="s1">✓</span>&lt;/span&gt;Payment Processor Active&lt;/li&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/ul&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="stock a row" style="--d:3.4s;margin-bottom:0;background:rgba(16,185,129,.1);color:var(--tx)"&gt;&lt;span&gt;Feature check: Payment Link Generator&lt;/span&gt;&lt;span class="badge paid"&gt;VERIFIED&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="toast a" style="--d:4.8s"&gt;&lt;b style="color:var(--em)"&gt;Pay-per-transaction only&lt;/b&gt;—no upfront processor fees, no monthly payments.&lt;/div&gt;</p>
+<p class="p1">&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Scene 2 --&gt;</p>
+<p class="p1">&lt;section class="scene"&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="tag a" style="--d:.1s"&gt;Asset hosting and self-checkout&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;h1 class="a" style="--d:.2s"&gt;Step 1: Gatekeep Your Delivery Inside a Payment Link.&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="split"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="card a" style="--d:.5s"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="row"&gt;&lt;span class="sm"&gt;Delivery page&lt;/span&gt;&lt;span class="badge paid"&gt;Ready&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="ttl"&gt;Free Cloud Storage Drive&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="sm"&gt;or Scheduling Page&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="slot" style="margin-top:12px;color:var(--bl);border-style:solid"&gt;drive.link/digital-asset-v1&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="conn"&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="card a" style="--d:.9s"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="row"&gt;&lt;span class="sm"&gt;Self-checkout page&lt;/span&gt;&lt;span class="badge blue"&gt;PAYWALL&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="ttl"&gt;Payment Link Generator&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="slot a" style="--d:2.7s;margin:8px 0 12px;color:var(--em);border-style:solid;word-break:break-all"&gt;pay.link/checkout <span class="s1">→</span> drive.link/digital-asset-v1&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="sw"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="s1"&gt;&lt;span class="badge hold"&gt;Status: Locked Until Paid&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="s2"&gt;&lt;span class="badge paid"&gt;Auto-Redirects Upon Approval&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;/div&gt;</p>
+<p class="p1">&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Scene 3 --&gt;</p>
+<p class="p1">&lt;section class="scene wide"&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="tag a" style="--d:.1s"&gt;Landing page and social bio&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;h1 class="a" style="--d:.2s"&gt;Step 2: Connect Checkout to Landing Page &amp;amp; Social Bio.&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="flow"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="node a" style="--d:.5s;flex-basis:clamp(150px,26%,260px)"&gt;&lt;div class="box" style="--l:1s"&gt;&lt;div class="n"&gt;Traffic&lt;/div&gt;&lt;h3&gt;Social Bio&lt;/h3&gt;&lt;div class="sm"&gt;Bio Link&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="link" style="--d:1.2s"&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="node a" style="--d:.65s;flex-basis:clamp(150px,26%,260px)"&gt;&lt;div class="box" style="--l:2.4s"&gt;&lt;div class="n"&gt;Sales&lt;/div&gt;&lt;h3&gt;Host Landing Page&lt;/h3&gt;&lt;div class="sm"&gt;CTA button&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="link" style="--d:2.6s"&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="node a" style="--d:.8s;flex-basis:clamp(150px,26%,260px)"&gt;&lt;div class="box" style="--l:3.8s"&gt;&lt;div class="n"&gt;Self-checkout&lt;/div&gt;&lt;h3&gt;Payment Link&lt;/h3&gt;&lt;div class="sm"&gt;Locked until paid&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="toast a" style="--d:4.6s;max-width:560px"&gt;&lt;span&gt;&lt;b style="color:var(--em)"&gt;Payment Link&lt;/b&gt; goes into the primary CTA button on your Host Landing Page.&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="toast a" style="--d:6.4s;max-width:560px;background:rgba(59,130,246,.12);border-color:var(--bl)"&gt;&lt;span&gt;&lt;b style="color:var(--bl)"&gt;Landing Page URL&lt;/b&gt; goes into the Bio Link of your highest-traffic social profile.&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1">&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Scene 4 --&gt;</p>
+<p class="p1">&lt;section class="scene wide"&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="tag a" style="--d:.1s"&gt;End-to-end flow&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;h1 class="a" style="--d:.2s"&gt;The Complete Entry-Level Interlink Pathway.&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;p class="sub a" style="--d:.5s"&gt;A simulated customer buys. Watch every link light up.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="flow"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="node a" style="--d:.6s"&gt;&lt;div class="box" style="--l:1.2s"&gt;&lt;div class="n"&gt;01&lt;/div&gt;&lt;h3&gt;Social Bio&lt;/h3&gt;&lt;div class="sm"&gt;Traffic&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="link" style="--d:1.4s"&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="node a" style="--d:.72s"&gt;&lt;div class="box" style="--l:3s"&gt;&lt;div class="n"&gt;02&lt;/div&gt;&lt;h3&gt;Host Landing Page&lt;/h3&gt;&lt;div class="sm"&gt;Sales&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="link" style="--d:3.2s"&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="node a" style="--d:.84s"&gt;&lt;div class="box" style="--l:4.8s"&gt;&lt;div class="n"&gt;03&lt;/div&gt;&lt;h3&gt;Payment Link&lt;/h3&gt;&lt;div class="sm"&gt;Self-Checkout&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="link" style="--d:5s"&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="node a" style="--d:.96s"&gt;&lt;div class="box" style="--l:6.6s"&gt;&lt;div class="n"&gt;04&lt;/div&gt;&lt;h3&gt;Cloud Drive / Booking&lt;/h3&gt;&lt;div class="sm"&gt;Instant Delivery&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="toast a" style="--d:7.8s"&gt;&lt;b style="color:var(--em)"&gt;Delivered <span class="s1">✓</span>&lt;/b&gt; Purchase complete. No manual steps.&lt;/div&gt;</p>
+<p class="p1">&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Scene 5 --&gt;</p>
+<p class="p1">&lt;section class="scene"&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;h1 class="a" style="--d:.2s"&gt;Zero Manual Math. Direct Bank Payouts.&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="card led a" style="--d:.6s;max-width:580px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="row a" style="--d:1.2s"&gt;&lt;span&gt;Customer Payment Approved&lt;/span&gt;&lt;span class="row" style="gap:10px"&gt;&lt;span class="big"&gt;$100.00&lt;/span&gt;&lt;span class="badge paid"&gt;APPROVED&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="row a" style="--d:2.6s"&gt;&lt;span&gt;Processor Service Fee&lt;br&gt;&lt;span class="sm"&gt;Auto-Deducted&lt;/span&gt;&lt;/span&gt;&lt;span class="big" style="color:var(--am)"&gt;-$3.20&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="row a" style="--d:4s;border-top:1px solid var(--bd);padding-top:10px"&gt;&lt;span&gt;Net Profit Deposited&lt;/span&gt;&lt;span class="big" style="color:var(--em)"&gt;+$96.80&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="drop"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div class="pair"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="card a" style="--d:5.6s"&gt;&lt;div class="sm"&gt;Business Bank Account&lt;/div&gt;&lt;div style="margin-top:6px"&gt;&lt;span class="badge paid"&gt;Payout Scheduled&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="card a" style="--d:5.9s"&gt;&lt;div class="sm"&gt;Customer&lt;/div&gt;&lt;div style="margin-top:6px"&gt;&lt;span class="badge blue"&gt;<span class="s2">🔓</span> Delivery Link Unlocked&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;p class="sub a" style="--d:8s;color:var(--tx);font-weight:600"&gt;MicroBurstMedia — Connect the clicks. Deliver the value.&lt;/p&gt;</p>
+<p class="p1">&lt;div class="ctas"&gt;</p>
+<p class="p1">&lt;button class="cta p a" id="replay" style="--d:9s"&gt;Replay Presentation&lt;/button&gt;</p>
+<p class="p1">&lt;a href="https://microburstmedia.github.io/ecom-simulator/" class="cta p a" style="--d:9s;text-decoration:none;display:inline-block;text-align:center;color:var(--tx)"&gt;Play Ecom Simulator&lt;/a&gt;</p>
+<p class="p1">&lt;a href="https://microburstmedia.github.io/sales-campaign/?utm_source=ig&amp;utm_medium=social&amp;utm_content=link_in_bio&amp;fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAaecSrmLBs2dInhsok2XqKTvXKdj_Ci0TDd-gPo1vhnkhyR8gHvYw5pTYNUpJg_aem_Y5o9CvxLvDarFPFSzlIltQ" class="cta p a" style="--d:9s;text-decoration:none;display:inline-block;text-align:center;color:var(--tx)"&gt;Access Setup Guide&lt;/a&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p1">&lt;/section&gt;</p>
+<p class="p1">&lt;div id="foot"&gt;© 2026 Digital Marketing Network, MicroBurstMedia • Designed for Business Purposes • Informational only, not financial advice.&lt;/div&gt;</p>
+<p class="p1">&lt;/main&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;nav id="ctl" aria-label="Presentation controls"&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;button class="cb" id="home" aria-label="Back to introduction"&gt;<span class="s3">⌂</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;button class="cb" id="prev" aria-label="Previous scene"&gt;‹&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;button class="cb" id="pp" aria-label="Pause"&gt;<span class="s4">❚❚</span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;div id="chips"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;button class="cb" id="next" aria-label="Next scene"&gt;›&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;button class="mode" id="mode" role="switch" aria-checked="true" aria-label="Auto-play"&gt;&lt;span class="lm"&gt;Manual&lt;/span&gt;&lt;i&gt;&lt;/i&gt;&lt;span class="la"&gt;Auto&lt;/span&gt;&lt;/button&gt;</p>
+<p class="p1">&lt;/nav&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1">(()=&gt;{</p>
+<p class="p1">const D=[7,9,10,11,13],NAMES=["Check","Gate","Connect","Pathway","Payout"];</p>
+<p class="p1">const $=s=&gt;document.querySelector(s),$$=s=&gt;[...document.querySelectorAll(s)];</p>
+<p class="p1">const all=$$('.scene'),intro=$('.intro'),scenes=$$('.scene:not(.intro)'),segs=$$('#bar b'),pp=$('#pp'),ctl=$('#ctl'),chips=$('#chips'),prev=$('#prev'),next=$('#next'),mode=$('#mode');</p>
+<p class="p1">let cur=0,el=0,playing=true,ended=false,auto=true,started=false,last=performance.now(),idle,timers=[];</p>
+<p class="p1">NAMES.forEach((n,i)=&gt;{const b=document.createElement('button');b.className='cb';</p>
+<p class="p1"><span class="Apple-converted-space"> </span>b.innerHTML='0'+(i+1)+' &lt;span class="l"&gt;'+n+'&lt;/span&gt;';b.onclick=()=&gt;go(i);chips.appendChild(b)});</p>
+<p class="p1">function counts(){</p>
+<p class="p1"><span class="Apple-converted-space"> </span>timers.forEach(clearTimeout);timers=[];</p>
+<p class="p1"><span class="Apple-converted-space"> </span>$$('[data-to]').forEach(n=&gt;{const to=+n.dataset.to;n.textContent='0';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>timers.push(setTimeout(()=&gt;{const t0=performance.now();(function f(t){</p>
+<p class="p1"><span class="Apple-converted-space">   </span>if(!playing){requestAnimationFrame(f);return}</p>
+<p class="p1"><span class="Apple-converted-space">   </span>const p=Math.min(1,(t-t0)/1400);n.textContent=Math.round(to*(1-Math.pow(1-p,3)));</p>
+<p class="p1"><span class="Apple-converted-space">   </span>if(p&lt;1&amp;&amp;cur===4)requestAnimationFrame(f);else if(cur===4)n.textContent=to})(t0)},1100))});</p>
+<p class="p1">}</p>
+<p class="p1">function restart(s){s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}</p>
+<p class="p1">function go(i){</p>
+<p class="p1"><span class="Apple-converted-space"> </span>cur=i;el=0;ended=false;playing=true;document.body.classList.remove('paused');</p>
+<p class="p1"><span class="Apple-converted-space"> </span>intro.classList.remove('on');</p>
+<p class="p1"><span class="Apple-converted-space"> </span>scenes.forEach((s,k)=&gt;{if(k===i)restart(s);else s.classList.remove('on')});</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(i===4)counts();</p>
+<p class="p1"><span class="Apple-converted-space"> </span>ui();</p>
+<p class="p1">}</p>
+<p class="p1">function ui(){</p>
+<p class="p1"><span class="Apple-converted-space"> </span>pp.hidden=!auto;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>pp.textContent=ended?'<span class="s3">↻</span>':playing?'<span class="s4">❚❚</span>':'<span class="s1">▶</span>';pp.setAttribute('aria-label',ended?'Replay':playing?'Pause':'Play');</p>
+<p class="p1"><span class="Apple-converted-space"> </span>prev.disabled=!started||cur===0;next.disabled=!started||cur===4;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>mode.setAttribute('aria-checked',auto);</p>
+<p class="p1"><span class="Apple-converted-space"> </span>[...chips.children].forEach((c,k)=&gt;c.setAttribute('aria-current',started&amp;&amp;k===cur));</p>
+<p class="p1">}</p>
+<p class="p1">function startPres(){started=true;document.body.classList.remove('intro-mode');go(0);wake()}</p>
+<p class="p1">function showIntro(){</p>
+<p class="p1"><span class="Apple-converted-space"> </span>started=false;document.body.classList.add('intro-mode');document.body.classList.remove('paused');</p>
+<p class="p1"><span class="Apple-converted-space"> </span>scenes.forEach(s=&gt;s.classList.remove('on'));restart(intro);ui();</p>
+<p class="p1">}</p>
+<p class="p1">function tick(now){</p>
+<p class="p1"><span class="Apple-converted-space"> </span>const dt=Math.min(now-last,100);last=now;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(started&amp;&amp;auto&amp;&amp;playing&amp;&amp;!ended){el+=dt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if(el&gt;=D[cur]*1000){if(cur&lt;4){go(cur+1)}else{el=D[4]*1000;ended=true;ui()}}}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>segs.forEach((b,k)=&gt;b.style.transform='scaleX('+(!started?0:k&lt;cur?1:k===cur?(auto?Math.min(1,el/(D[cur]*1000)):1):0)+')');</p>
+<p class="p1"><span class="Apple-converted-space"> </span>requestAnimationFrame(tick);</p>
+<p class="p1">}</p>
+<p class="p1">function toggle(){</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(!auto)return;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(ended){go(0);return}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>playing=!playing;document.body.classList.toggle('paused',!playing);ui();wake();</p>
+<p class="p1">}</p>
+<p class="p1">function setAuto(v){</p>
+<p class="p1"><span class="Apple-converted-space"> </span>auto=v;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(v){go(cur)}else{playing=true;ended=false;document.body.classList.remove('paused');ui()}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>wake();</p>
+<p class="p1">}</p>
+<p class="p1">function step(d){go(Math.max(0,Math.min(4,cur+d)))}</p>
+<p class="p1">function wake(){ctl.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=&gt;{if(started&amp;&amp;auto&amp;&amp;playing)ctl.classList.add('idle')},3000)}</p>
+<p class="p1">pp.onclick=toggle;prev.onclick=()=&gt;step(-1);next.onclick=()=&gt;step(1);</p>
+<p class="p1">mode.onclick=()=&gt;setAuto(!auto);</p>
+<p class="p1">$('#home').onclick=showIntro;$('#start').onclick=startPres;$('#replay').onclick=()=&gt;go(0);</p>
+<p class="p1">addEventListener('keydown',e=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(!started)return;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>const k=e.key;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(k===' '&amp;&amp;!/^(BUTTON|A)$/.test(document.activeElement.tagName)){e.preventDefault();toggle()}</p>
+<p class="p1"><span class="Apple-converted-space"> </span>else if(k==='ArrowRight')step(1);</p>
+<p class="p1"><span class="Apple-converted-space"> </span>else if(k==='ArrowLeft')step(-1);</p>
+<p class="p1"><span class="Apple-converted-space"> </span>wake();</p>
+<p class="p1">});</p>
+<p class="p1">let sx=0,sy=0;const stage=$('#stage');</p>
+<p class="p1">stage.addEventListener('touchstart',e=&gt;{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});</p>
+<p class="p1">stage.addEventListener('touchend',e=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(!started||auto)return;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>if(Math.abs(dx)&gt;50&amp;&amp;Math.abs(dx)&gt;Math.abs(dy)*1.5)step(dx&lt;0?1:-1);</p>
+<p class="p1">},{passive:true});</p>
+<p class="p1">['pointermove','pointerdown','touchstart'].forEach(ev=&gt;addEventListener(ev,wake,{passive:true}));</p>
+<p class="p1">function fit(){</p>
+<p class="p1"><span class="Apple-converted-space">  </span>all.forEach(s=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const f=s.firstElementChild;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>f.style.transform='none';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const c=getComputedStyle(s);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const aw=s.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ah=s.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const k=Math.min(1,aw/Math.max(f.scrollWidth,1),ah/Math.max(f.offsetHeight,1));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const isMobile = innerWidth &lt;= 760 || innerHeight &lt;= 620;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const skipScale = s.classList.contains('intro') &amp;&amp; isMobile;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>f.style.transform = skipScale ? 'none' : (k&lt;.999?'scale('+k.toFixed(3)+')':'none');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p1">}</p>
+<p class="p1">function initFit(){all.forEach(s=&gt;{const f=document.createElement('div');f.className='fit';while(s.firstChild)f.appendChild(s.firstChild);s.appendChild(f)});</p>
+<p class="p1"><span class="Apple-converted-space"> </span>fit();new ResizeObserver(fit).observe(stage);if(document.fonts)document.fonts.ready.then(fit)}</p>
+<p class="p1">initFit();showIntro();wake();requestAnimationFrame(t=&gt;{last=t;tick(t)});</p>
+<p class="p1">})();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
