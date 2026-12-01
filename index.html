@@ -224,6 +224,7 @@
            ========================================================================== */
         #stage {
             position: relative;
+            z-index: 1; /* always above the animated background */
             min-height: 0;
         }
 
@@ -781,6 +782,28 @@
         }
 
         /* ==========================================================================
+           7. ANIMATED BACKGROUND: THE INTERLINK AUTOMATION SEQUENCE
+           Sits behind everything (z-index 0), never catches taps/clicks, and keeps to
+           the empty margins beside the page content (it measures what is on screen).
+           ========================================================================== */
+        #flowbg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.4s ease;
+        }
+        #flowbg.on {
+            opacity: 1;
+        }
+        /* quieter while the slides are playing so it never competes with them */
+        body:not(.intro-mode) #flowbg.on {
+            opacity: .5;
+        }
+        /* ==========================================================================
            6. MOBILE & RESPONSIVE OVERRIDES
            ========================================================================== */
         @media (max-width: 760px), (max-aspect-ratio: 1/1) {
@@ -1000,6 +1023,7 @@
     </style>
 </head>
 <body class="intro-mode">
+    <canvas id="flowbg" aria-hidden="true"></canvas>
     <!-- TOP PROGRESS BAR -->
     <div id="bar" aria-hidden="true">
         <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
@@ -1051,7 +1075,7 @@
                 <button class="cta p" id="start">Start Presentation</button>
             </div>
             <p class="sm" style="margin: 0">
-                Want to get started ASAP?! Skip the presentation. Get our limited-time sale e-book today!
+                Want to get started right away?! Get our setup guide on sale for a limited-time!
             </p>
             <a href="https://www.etsy.com/listing/1898062603/ai-automation-guide-automation-setup-for?ref=shop_home_feat_1&sr_prefetch=1&pf_from=shop_home&pro=1&dd=1&logging_key=cbb72effa67551195843bf131c4522b2b9dd5073%3A1898062603" class="cta p">Purchase Your Copy!</a>
         </section>
@@ -1452,6 +1476,431 @@
             }
             initFit();
             showIntro();
+        })();
+    </script>
+
+    <!-- ANIMATED BACKGROUND ENGINE (independent of the presentation script) -->
+    <script>
+        (() => {
+            'use strict';
+            const cv = document.getElementById('flowbg');
+            const ctx = cv && cv.getContext && cv.getContext('2d');
+            if (!ctx) return;
+
+            const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const TAU = Math.PI * 2;
+            const BL = [59, 130, 246], EM = [16, 185, 129], AM = [245, 158, 11];
+            const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+            const LABELS = ['TRAFFIC', 'LANDING', 'CHECKOUT', 'DELIVERY', 'PAYOUT'];
+            const FONT = '"JetBrains Mono", ui-monospace, monospace';
+            const isIntro = () => document.body.classList.contains('intro-mode');
+
+            /* soft glow sprites, drawn once and reused every frame */
+            function sprite(c) {
+                const n = 64, o = document.createElement('canvas');
+                o.width = o.height = n;
+                const g = o.getContext('2d');
+                const gr = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+                gr.addColorStop(0, rgba(c, .9));
+                gr.addColorStop(.25, rgba(c, .35));
+                gr.addColorStop(1, rgba(c, 0));
+                g.fillStyle = gr;
+                g.fillRect(0, 0, n, n);
+                return o;
+            }
+            const glow = { bl: sprite(BL), em: sprite(EM), am: sprite(AM) };
+
+            let W = 1, H = 1, dpr = 1, R = 14, baseR = 14, edge = false, introMix = 1, padB = 70;
+            let lanes = [], specks = [], fx = [];
+            let time = 0, raf = 0, last = 0, running = false;
+            let frameMs = 1000 / (matchMedia('(pointer: coarse)').matches ? 30 : 60);
+            let dprCap = 2, level = 0, costSum = 0, costN = 0;   /* self-throttling: see frame() */
+
+            /* soft visuals don't need full retina resolution: cap the pixel count to keep it light */
+            function applySize() {
+                dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, dprCap, Math.sqrt(1.0e6 / (W * H))));
+                cv.width = Math.round(W * dpr);
+                cv.height = Math.round(H * dpr);
+            }
+
+            /* lanes stop just above the footer line, wherever it currently sits (it moves up a little
+               while the slides play, because the control bar appears underneath) */
+            function laneEnd() {
+                const f = document.getElementById('foot');
+                const ft = f ? f.getBoundingClientRect().top : H;
+                return Math.max(H * 0.3, Math.min(H - padB, ft - baseR * 1.6));
+            }
+
+            /* horizontal extent of everything visible on the current screen (text, cards, buttons) */
+            function contentSpan() {
+                const sc = document.querySelector('.scene.on');
+                if (!sc) return null;
+                let l = Infinity, r = -Infinity;
+                const w = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT);
+                while (w.nextNode()) {
+                    const n = w.currentNode;
+                    if (!n.nodeValue.trim()) continue;
+                    const rg = document.createRange();
+                    rg.selectNodeContents(n);
+                    for (const b of rg.getClientRects()) {
+                        if (b.width < 2) continue;
+                        l = Math.min(l, b.left);
+                        r = Math.max(r, b.right);
+                    }
+                }
+                sc.querySelectorAll('.card, .box, .toast, .cta, .metrics').forEach(e => {
+                    const b = e.getBoundingClientRect();
+                    if (b.width) { l = Math.min(l, b.left); r = Math.max(r, b.right); }
+                });
+                return l === Infinity ? null : { l, r };
+            }
+
+            /* park every lane in the free space beside whatever is on screen right now */
+            function place(now) {
+                const span = contentSpan();
+                const R0 = baseR, endY = laneEnd(), outer = {}, inner = {};
+                for (const pass of [false, true]) {
+                    for (const l of lanes) {
+                        if (l.introOnly !== pass) continue;
+                        const Rl = R0 * l.k;
+                        let x = 8;
+                        l.off = false;
+                        l.lab = false;
+                        if (!edge) {
+                            const room = span ? (l.side < 0 ? span.l : W - span.r) : (W - 620) / 2;
+                            const minX = Rl + 2, maxX = room - 8 - Rl;
+                            l.room = room;
+                            if (!pass) {
+                                x = maxX >= minX ? minX + (maxX - minX) * 0.15 : minX;
+                                outer[l.side] = x;
+                            } else {
+                                const lo = outer[l.side] + R0 + Rl + 56;
+                                if (maxX >= lo) { x = lo + (maxX - lo) * 0.55; inner[l.side] = x; }
+                                else { x = lo; l.off = true; }
+                            }
+                        }
+                        l.tx = l.side < 0 ? x : W - x;
+                        l.tby = endY;
+                    }
+                }
+                if (!edge) {                                       /* a step name is shown only if it has room */
+                    for (const l of lanes) {
+                        const Rl = R0 * l.k, est = 8 * 0.62 * Math.max(8, Rl * 0.52) + 4;
+                        const x = l.side < 0 ? l.tx : W - l.tx;
+                        const ix = !l.introOnly && inner[l.side] != null ? inner[l.side] - R0 * 0.85 - 4 : Infinity;
+                        l.lab = !l.off && x + Rl + 8 + est <= Math.min(l.room - 6, ix);
+                    }
+                }
+                if (now) lanes.forEach(l => { l.ax = l.bx = l.tx; l.by = l.tby; l.vis = l.off ? 0 : 1; });
+            }
+
+            /* ---------- layout ----------
+               The pipeline always runs top-to-bottom in the empty side gutters, so it never sits
+               behind the page content. Phones use tiny nodes inside the page margin; wider screens
+               get a bigger pipeline (plus an extra pair of lanes on the landing page only). */
+            function build() {
+                const r = cv.getBoundingClientRect();
+                W = Math.max(1, Math.round(r.width));
+                H = Math.max(1, Math.round(r.height));
+                applySize();
+                edge = W < 700;
+                baseR = edge ? 6.5 : Math.max(10, Math.min(18, Math.min(W, H) * 0.035));
+                R = baseR;
+                const padT = Math.max(baseR * 2.5, edge ? H * 0.05 : H * 0.07);
+                padB = edge ? Math.max(baseR * 2.5, 84) : Math.max(baseR * 2.5, 70);
+                const mk = (side, alpha, k, introOnly, delay) => ({
+                    side, ax: 0, bx: 0, tx: 0, ay: padT, by: 0, tby: 0, alpha, k, introOnly,
+                    vis: 1, off: false, lab: false, next: delay, openT: 0, pulse: [0, 0, 0, 0, 0], packets: []
+                });
+                lanes = edge
+                    ? [mk(-1, 0.9, 1, false, 0.4), mk(1, 0.9, 1, false, 1.6)]
+                    : [mk(-1, 0.9, 1, false, 0.3), mk(1, 0.9, 1, false, 1.5),
+                       mk(-1, 0.6, 0.85, true, 2.2), mk(1, 0.6, 0.85, true, 0.9)];
+                place(true);
+                /* seed some packets so the very first frame is already alive */
+                lanes.forEach((l, li) => {
+                    [0.08, 0.36, 0.7].forEach(t0 => {
+                        const t = (t0 + li * 0.13) % 0.97;
+                        l.packets.push({ t, idx: Math.floor(t * 4), hold: 0, held: t >= 0.5, paid: t >= 0.5 });
+                    });
+                });
+                specks = [];
+                for (let i = 0; i < (edge ? 22 : 34); i++) {
+                    specks.push({
+                        u: Math.random(), v: Math.random(),
+                        s: 0.01 + Math.random() * 0.03,
+                        r: 0.7 + Math.random() * 0.9,
+                        a: 0.08 + Math.random() * 0.16,
+                        c: Math.random() < 0.6 ? BL : EM
+                    });
+                }
+                fx = [];
+                introMix = isIntro() ? 1 : 0;
+            }
+
+            const pos = (l, t) => [l.ax + (l.bx - l.ax) * t, l.ay + (l.by - l.ay) * t];
+
+            /* ---------- simulation: click -> landing -> locked checkout -> paid -> delivery -> payout ---------- */
+            function update(dt) {
+                time += dt;
+                const speed = 1 / 8.5;
+                introMix += ((isIntro() ? 1 : 0) - introMix) * Math.min(1, dt * 1.5);
+                const gl = Math.min(1, dt * 3);
+                for (const l of lanes) {
+                    l.by += (l.tby - l.by) * gl;
+                    l.ax += (l.tx - l.ax) * gl;
+                    l.bx = l.ax;
+                    l.vis += ((l.off ? 0 : 1) - l.vis) * gl;
+                }
+                specks.forEach(s => { s.u = (s.u + s.s * dt) % 1; });
+                for (const l of lanes) {
+                    for (let i = 0; i < 5; i++) l.pulse[i] = Math.max(0, l.pulse[i] - dt * 1.6);
+                    l.openT = Math.max(0, l.openT - dt);
+                    l.next -= dt;
+                    if (l.next <= 0 && l.packets.length < 3) {
+                        l.packets.push({ t: 0, idx: 0, hold: 0, held: false, paid: false });
+                        l.pulse[0] = 1;
+                        l.next = 2.2 + Math.random() * 1.6;
+                    }
+                    for (let k = l.packets.length - 1; k >= 0; k--) {
+                        const p = l.packets[k];
+                        if (p.hold > 0) {                       /* waiting at the locked checkout */
+                            p.hold -= dt;
+                            l.pulse[2] = Math.max(l.pulse[2], 0.6);
+                            if (p.hold <= 0) { p.paid = true; l.openT = 1; l.pulse[2] = 1; }
+                            continue;
+                        }
+                        p.t += dt * speed;
+                        if (!p.held && p.t >= 0.5) { p.t = 0.5; p.held = true; p.hold = 0.8; p.idx = 2; }
+                        while (p.idx < 4 && p.t >= (p.idx + 1) / 4) { p.idx++; l.pulse[p.idx] = 1; }
+                        if (p.t >= 1) {                         /* paid out: net profit lands in the bank */
+                            const [x, y] = pos(l, 1);
+                            const a = l.alpha * l.vis * (l.introOnly ? introMix : 1);
+                            fx.push({ x, y, age: 0, off: 0, txt: '+$96.80', c: EM, a, left: l.side < 0, r: l.k * baseR });
+                            fx.push({ x, y, age: -0.25, off: 17, txt: '-$3.20', c: AM, a, left: l.side < 0, r: l.k * baseR });
+                            l.packets.splice(k, 1);
+                        }
+                    }
+                }
+                for (let i = fx.length - 1; i >= 0; i--) {
+                    fx[i].age += dt;
+                    if (fx[i].age > 1.8) fx.splice(i, 1);
+                }
+            }
+
+            /* ---------- drawing helpers ---------- */
+            function rr(x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.arcTo(x + w, y, x + w, y + h, r);
+                ctx.arcTo(x + w, y + h, x, y + h, r);
+                ctx.arcTo(x, y + h, x, y, r);
+                ctx.arcTo(x, y, x + w, y, r);
+                ctx.closePath();
+            }
+
+            function icon(i, x, y, col, a, open) {
+                const r = R;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.strokeStyle = rgba(col, a);
+                ctx.fillStyle = rgba(col, a);
+                ctx.lineWidth = Math.max(1, r * 0.09);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                if (i === 0) {                                  /* traffic: a person */
+                    ctx.arc(0, -r * 0.22, r * 0.24, 0, TAU);
+                    ctx.moveTo(-r * 0.5, r * 0.5);
+                    ctx.arc(0, r * 0.5, r * 0.5, Math.PI, TAU);
+                } else if (i === 1) {                           /* landing page: browser window */
+                    ctx.rect(-r * 0.52, -r * 0.42, r * 1.04, r * 0.84);
+                    ctx.moveTo(-r * 0.52, -r * 0.14); ctx.lineTo(r * 0.52, -r * 0.14);
+                    ctx.moveTo(-r * 0.3, r * 0.08); ctx.lineTo(r * 0.3, r * 0.08);
+                    ctx.moveTo(-r * 0.3, r * 0.26); ctx.lineTo(r * 0.12, r * 0.26);
+                } else if (i === 2) {                           /* checkout: padlock */
+                    ctx.rect(-r * 0.4, -r * 0.02, r * 0.8, r * 0.56);
+                    const sx = open ? r * 0.3 : 0, sy = open ? -r * 0.12 : 0;
+                    ctx.moveTo(-r * 0.24 + sx, -r * 0.02 + sy);
+                    ctx.arc(sx, -r * 0.02 + sy, r * 0.24, Math.PI, TAU);
+                    if (!open) ctx.lineTo(r * 0.24, -r * 0.02);
+                } else if (i === 3) {                           /* delivery: download into a tray */
+                    ctx.moveTo(0, -r * 0.5); ctx.lineTo(0, r * 0.14);
+                    ctx.moveTo(-r * 0.26, -r * 0.12); ctx.lineTo(0, r * 0.14); ctx.lineTo(r * 0.26, -r * 0.12);
+                    ctx.moveTo(-r * 0.5, r * 0.1); ctx.lineTo(-r * 0.5, r * 0.5);
+                    ctx.lineTo(r * 0.5, r * 0.5); ctx.lineTo(r * 0.5, r * 0.1);
+                }
+                ctx.stroke();
+                if (i === 4) {                                  /* payout: dollar sign */
+                    ctx.font = '700 ' + Math.round(r * 1.15) + 'px ' + FONT;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('$', 0, r * 0.05);
+                }
+                ctx.restore();
+            }
+
+            function drawLane(l) {
+                const dx = l.bx - l.ax, dy = l.by - l.ay, len = Math.hypot(dx, dy) || 1;
+                const ux = dx / len, uy = dy / len;
+                const onLeft = l.side < 0;
+
+                /* links: dashed lines that march in the direction of the flow */
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 7]);
+                ctx.lineDashOffset = -time * 14;
+                for (let i = 0; i < 4; i++) {
+                    const a = pos(l, i / 4), b = pos(l, (i + 1) / 4), inset = R + 4;
+                    ctx.strokeStyle = rgba(i >= 2 ? EM : BL, 0.24);
+                    ctx.beginPath();
+                    ctx.moveTo(a[0] + ux * inset, a[1] + uy * inset);
+                    ctx.lineTo(b[0] - ux * inset, b[1] - uy * inset);
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+
+                /* nodes */
+                const held = l.packets.some(p => p.hold > 0);
+                for (let i = 0; i < 5; i++) {
+                    const [x, y] = pos(l, i / 4);
+                    const pu = l.pulse[i];
+                    const col = i < 2 ? BL : i === 2 ? (held ? AM : l.openT > 0 ? EM : BL) : EM;
+                    if (pu > 0.02) {
+                        const e = (1 - pu) * 9;
+                        ctx.strokeStyle = rgba(col, pu * 0.35);
+                        ctx.lineWidth = 1;
+                        rr(x - R - e, y - R - e, (R + e) * 2, (R + e) * 2, R * 0.4 + e);
+                        ctx.stroke();
+                    }
+                    ctx.fillStyle = 'rgba(15,23,42,.92)';
+                    ctx.strokeStyle = rgba(col, 0.32 + pu * 0.5);
+                    ctx.lineWidth = 1.2;
+                    rr(x - R, y - R, R * 2, R * 2, R * 0.4);
+                    ctx.fill();
+                    ctx.stroke();
+                    icon(i, x, y, col, 0.5 + pu * 0.4, i === 2 && !held && l.openT > 0);
+                    if (l.lab && introMix > 0.02) {                 /* step names, landing page only, pointing at the page */
+                        ctx.font = Math.round(Math.max(8, R * 0.52)) + 'px ' + FONT;
+                        ctx.textAlign = onLeft ? 'left' : 'right';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillStyle = rgba(col, 0.32 * introMix);
+                        ctx.fillText(LABELS[i], x + (onLeft ? R + 8 : -R - 8), y);
+                    }
+                }
+
+                /* data packets: blue = click, amber = waiting on payment, green = approved */
+                const gs = Math.max(R * 2.2, 20);
+                for (const p of l.packets) {
+                    const c = p.hold > 0 ? AM : p.paid ? EM : BL;
+                    const g = p.hold > 0 ? glow.am : p.paid ? glow.em : glow.bl;
+                    const [x, y] = pos(l, p.t);
+                    const [tx, ty] = pos(l, Math.max(0, p.t - 0.06));
+                    const grad = ctx.createLinearGradient(tx, ty, x, y);
+                    grad.addColorStop(0, rgba(c, 0));
+                    grad.addColorStop(1, rgba(c, 0.7));
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.drawImage(g, x - gs / 2, y - gs / 2, gs, gs);
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.fillStyle = rgba(c, 0.95);
+                    ctx.beginPath();
+                    ctx.arc(x, y, Math.max(2, R * 0.17), 0, TAU);
+                    ctx.fill();
+                }
+            }
+
+            function draw() {
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.clearRect(0, 0, W, H);
+                ctx.globalAlpha = 1;
+                for (const s of specks) {
+                    ctx.fillStyle = rgba(s.c, s.a);
+                    ctx.beginPath();
+                    ctx.arc(s.v * W, s.u * H, s.r, 0, TAU);
+                    ctx.fill();
+                }
+                for (const l of lanes) {
+                    const a = l.alpha * l.vis * (l.introOnly ? introMix : 1);
+                    if (a < 0.02) continue;
+                    ctx.globalAlpha = a;
+                    R = baseR * l.k;
+                    drawLane(l);
+                }
+                R = baseR;
+                ctx.globalAlpha = 1;
+                ctx.textBaseline = 'middle';
+                for (const f of fx) {
+                    if (f.age < 0) continue;
+                    ctx.font = '600 ' + Math.round(Math.max(8, f.r * 0.62)) + 'px ' + FONT;
+                    ctx.textAlign = f.left ? 'left' : 'right';
+                    ctx.fillStyle = rgba(f.c, (1 - f.age / 1.8) * 0.7 * f.a);
+                    ctx.fillText(f.txt, f.x + (f.left ? f.r + 5 : -f.r - 5), f.y - f.r - f.age * 22 - f.off);
+                }
+            }
+
+            /* ---------- run loop: throttled, and paused whenever the tab is hidden ---------- */
+            function frame(ts) {
+                if (!running) return;
+                raf = requestAnimationFrame(frame);
+                const d = ts - last;
+                if (d < frameMs - 1) return;
+                last = ts;
+                const t0 = performance.now();
+                update(Math.min(d, 100) / 1000);
+                draw();
+                /* if drawing is heavy on this device, step down: first resolution, then frame rate */
+                costSum += performance.now() - t0;
+                if (++costN === 90) {
+                    if (costSum / costN > 7 && level < 2) {
+                        level++;
+                        if (level === 1) { dprCap = 1; applySize(); }
+                        else frameMs = 1000 / 30;
+                    }
+                    costSum = 0;
+                    costN = 0;
+                }
+            }
+            function start() {
+                if (running || reduceMotion) return;
+                running = true;
+                last = performance.now();
+                raf = requestAnimationFrame(frame);
+            }
+            function stop() {
+                running = false;
+                cancelAnimationFrame(raf);
+            }
+
+            function init() {
+                build();
+                draw();                         /* reduced-motion users get one calm static frame */
+                start();
+                cv.classList.add('on');
+                let t;
+                new ResizeObserver(() => {
+                    clearTimeout(t);
+                    t = setTimeout(() => { build(); if (!running) draw(); }, 150);
+                }).observe(cv);
+            }
+            let pt;
+            const replace = () => {
+                clearTimeout(pt);
+                pt = setTimeout(() => { place(false); if (!running) { lanes.forEach(l => { l.ax = l.bx = l.tx; l.by = l.tby; l.vis = l.off ? 0 : 1; }); draw(); } }, 40);
+            };
+            new MutationObserver(replace).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            new MutationObserver(replace).observe(document.getElementById('stage'), { attributes: true, attributeFilter: ['class'], subtree: true });
+            if (document.fonts) document.fonts.ready.then(replace);
+            document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+
+            /* wait until the page has fully loaded, then use idle time, so it can never slow the first paint */
+            const boot = () => (window.requestIdleCallback || (f => setTimeout(f, 80)))(init, { timeout: 1000 });
+            if (document.readyState === 'complete') boot();
+            else addEventListener('load', boot, { once: true });
         })();
     </script>
 </body>
